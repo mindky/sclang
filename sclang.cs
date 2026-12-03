@@ -101,7 +101,7 @@ namespace ScLang
         private AppSettings _settings;
         private ThemePalette _palette;
 
-        public const string Version = "0.6.0 final";
+        public const string Version = "0.6.1";
 
         public MainForm()
         {
@@ -1060,6 +1060,24 @@ namespace ScLang
             return base.ProcessCmdKey(ref msg, keyData);
         }
 
+        private static bool IsWholeValueRule(string from)
+        {
+            switch (from)
+            {
+                case "Убежище":
+                case "Убежища":
+                case "Убежищу":
+                case "Убежищем":
+                case "убежище":
+                case "убежища":
+                case "убежищу":
+                case "убежищем":
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
         private string ApplyRules(string value, List<PresetRule> rules)
         {
             string result = value;
@@ -1068,6 +1086,13 @@ namespace ScLang
                 PresetRule first = rules[i];
                 int end = i + 1;
                 while (end < rules.Count && string.Equals(rules[end].From, first.From, StringComparison.Ordinal)) end++;
+
+                // Имена вида «Убежище Зверя» и фразы достижений не меняются.
+                if (IsWholeValueRule(first.From) && !string.Equals(result, first.From, StringComparison.Ordinal))
+                {
+                    i = end;
+                    continue;
+                }
 
                 var candidates = new List<PresetRule>();
                 for (int k = i; k < end; k++)
